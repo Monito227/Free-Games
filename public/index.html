@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detector de IP</title>
+<meta name="description" content="Muestra tu dirección IP pública, ciudad, proveedor, tipo de IP y zona horaria de la red que estás usando.">
+<meta name="theme-color" content="#0b1220">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b1220;color:#e8eef7;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:520px;background:#111c30;border:1px solid #223350;border-radius:20px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .eyebrow{letter-spacing:.14em;text-transform:uppercase;color:#7fb3ff;font-size:12px;font-weight:700;text-align:center}
+  h1{margin:8px 0 4px;text-align:center;font-size:28px}
+  .sub{margin:0 0 22px;text-align:center;color:#9fb0c7;font-size:14px;line-height:1.5}
+  .ip{font-size:34px;font-weight:800;text-align:center;word-break:break-all;background:#0b1220;border:1px solid #223350;border-radius:14px;padding:18px 12px;margin-bottom:18px}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:13px 2px;border-top:1px solid #1e2c47}
+  .k{color:#9fb0c7;font-size:14px}
+  .v{font-weight:700;text-align:right;font-size:15px}
+  .status{text-align:center;color:#9fb0c7;font-size:14px;padding:10px}
+  .note{margin-top:18px;font-size:12px;line-height:1.5;color:#7d90aa;text-align:center}
+</style>
+</head>
+<body>
+  <main class="card" data-zid="ip-card">
+    <div class="eyebrow" data-zid="eyebrow">Conexión actual</div>
+    <h1 data-zid="title">Detector de IP</h1>
+    <p class="sub" data-zid="subtitle">Datos de la red que estás usando ahora mismo.</p>
+
+    <div class="ip" id="ip" data-zid="ip-value">Cargando…</div>
+    <div class="status" id="status" data-zid="status">Detectando tu IP pública…</div>
+
+    <div class="row" data-zid="row-city"><span class="k">Ciudad y país</span><span class="v" id="city">—</span></div>
+    <div class="row" data-zid="row-isp"><span class="k">Proveedor</span><span class="v" id="isp">—</span></div>
+    <div class="row" data-zid="row-type"><span class="k">Tipo de IP</span><span class="v" id="type">—</span></div>
+    <div class="row" data-zid="row-tz"><span class="k">Zona horaria</span><span class="v" id="tz">—</span></div>
+
+    <p class="note" data-zid="note">La ciudad es aproximada: es la ubicación registrada de tu red, no tu dirección exacta.</p>
+  </main>
+<script>
+async function cargar(){
+  try{
+    var r = await fetch('https://ipapi.co/json/');
+    if(!r.ok) throw new Error('sin respuesta');
+    var d = await r.json();
+    document.getElementById('ip').textContent = d.ip || 'No disponible';
+    document.getElementById('status').textContent = 'IP detectada';
+    document.getElementById('city').textContent = [d.city, d.country_name].filter(Boolean).join(', ') || '—';
+    document.getElementById('isp').textContent = d.org || '—';
+    document.getElementById('type').textContent = d.version ? ('IPv' + d.version) : '—';
+    document.getElementById('tz').textContent = d.timezone || '—';
+  }catch(e){
+    document.getElementById('ip').textContent = '—';
+    document.getElementById('status').textContent = 'No se pudo detectar tu IP. Revisa tu conexión e inténtalo de nuevo.';
+  }
+}
+cargar();
+</script>
+</body>
+</html>
